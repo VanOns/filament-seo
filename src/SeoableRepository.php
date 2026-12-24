@@ -21,6 +21,11 @@ class SeoableRepository
             report($e);
         }
 
+        return $this->getFallback();
+    }
+
+    public function getFallback(): Seoable
+    {
         return app(config('seo.fallback'));
     }
 

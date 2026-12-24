@@ -52,7 +52,7 @@ class SeoService
             $data['title'] = $title;
         }
 
-        if ($canonical = $this->seoable->getSeoCanonical()) {
+        if ($canonical = $this->seoable->getSeoCanonical() ?: $this->repository->getFallback()->getSeoCanonical()) {
             $data['canonical'] = $canonical;
         }
 
@@ -106,8 +106,16 @@ class SeoService
     {
         $parts = $this->data()[$tag] ?? [];
         $text = is_array($parts)
-            ? implode($this->settings->titleSeparator(), $parts)
+            ? implode($this->settings->titleSeparator(), array_filter($parts, filled(...)))
             : $parts;
+
+        if (blank($text)) {
+            return $this->settings->suffixEnabled() ? $this->settings->title() : '';
+        }
+
+        if ($text === $this->settings->title()) {
+            return $text;
+        }
 
         return $text . $this->settings->getSuffix();
     }

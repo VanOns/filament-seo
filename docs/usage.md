@@ -36,6 +36,14 @@ public function show(Page $page): View
 }
 ```
 
+Without route-model binding, name the route parameter and the column to look the model up by. Otherwise no model is
+found, and the page only gets the defaults:
+
+```php
+#[Seoable(Page::class, parameter: 'slug', column: 'slug')]
+public function show(string $slug): View
+```
+
 **Option 2:** Call `setSeoable()` on the `SeoService`:
 
 ```php
@@ -48,6 +56,9 @@ public function show(Page $page): View
     return view('page.show', ['page' => $page]);
 }
 ```
+
+A model without a canonical URL of its own gets the URL of the request, with the query parameters from `seo.canonical` in
+the config. A page without a title gets the site title.
 
 ## SEO Analysis
 
