@@ -28,7 +28,7 @@ class FilamentSeoServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__ . '/../config/seo.php', 'seo');
 
-        $this->app->singleton(SeoService::class);
+        $this->app->scoped(SeoService::class);
         $this->app->singleton(AnalyserRegistry::class);
         $this->app->singleton(SitemapRegistry::class);
         $this->app->bind(Contracts\SeoFields::class, SeoFields::class);

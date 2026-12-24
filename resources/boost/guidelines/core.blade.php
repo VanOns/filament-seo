@@ -92,7 +92,7 @@ class ShowPage
 | `Facades\SitemapRegistry` | `register(array $sitemaps)`, `getSitemaps()`, `getSitemap(string $slug)`. |
 | `Sitemap\Sitemap` | `Sitemap::fromQuery($slug, $builder)`, `Sitemap::fromModel($slug, $modelClass)`, or `new Sitemap(slug: ..., urls: collect([...]))`. |
 | `Sitemap\SitemapUrl` | DTO: `loc`, `lastmod`, `changefreq`, `priority`. |
-| `SeoService` | Singleton. `setSeoable()`, `merge(array)`, `data()`, `metaTags()`, `renderMetaTags()`, `title()`, `canonical()`. |
+| `SeoService` | Scoped to the request. `setSeoable()`, `merge(array)`, `data()`, `metaTags()`, `renderMetaTags()`, `title()`, `canonical()`. |
 | `SeoImage` | DTO: `url`, `width = 1200`, `height = 630`, `mimeType = 'image/jpeg'`. |
 | `AI\Prompts\Prompt` | Abstract base. Subclasses: `GeneratePageTitle`, `GenerateDescription`. Output a `Prism\Prism\Structured\Response` with `structured['output']`. |
 | `Analysis\AnalyserInterface` | `analyse(Seoable): ?AnalysisResult` — return `null` to skip. |
@@ -126,7 +126,7 @@ Disable with `SEO_SITEMAP_ENABLED=false`.
 | `settings.driver` | `'config'` is the only built-in driver. Set to `'database'` and bind your own `SeoSettings` impl to swap. |
 | `settings.config.{title,title_separator,enable_suffix,og_image,noindex}` | Site-wide defaults used by `SeoService::title()` (suffix) and `getSeoRobots()`. |
 | `fallback` | Class returned by `SeoableRepository` when no `Seoable` is bound. Default: `Maps\FallbackMap`. |
-| `canonical.parameters` / `canonical.pagination_parameters` | Query params kept in `FallbackMap`'s canonical. Pagination param `page=1` is dropped. |
+| `canonical.parameters` / `canonical.pagination_parameters` | Query params kept in `FallbackMap`'s canonical, which a `Seoable` without a canonical of its own gets too. Pagination param `page=1` is dropped. |
 | `no-index` (env `APP_SEO_NO_INDEX`) | Forces `X-Robots-Tag: none` on production. Non-prod always gets the header. |
 | `analysis.default_analysers` | Array of class strings or instances. Instances let you pass constructor args (e.g. `new FocusKeyPhraseUnique(uniqueQuery: fn ($q) => $q->where(...))`). |
 | `ai.enabled` (env `SEO_AI_ENABLED`) | Master switch for AI generate buttons. |
@@ -140,7 +140,7 @@ Disable with `SEO_SITEMAP_ENABLED=false`.
 
 - **Trait first.** Use `HasSeoFields` rather than implementing all `Seoable` getters by hand. Override only what differs (e.g. `getDefaultSeoTitleField()`, `getDefaultSeoDescription()`, `getDefaultSeoImage()`).
 - **`seo` is JSON.** Cast it to `array` on the model. The trait reads via `Arr::get($this, 'seo.*')`, so the cast is what makes that work.
-- **`url()` is required.** Returning `null` removes the model from sitemap output and produces a null canonical fallback.
+- **`url()` is required.** Returning `null` removes the model from sitemap output.
 - **`getSeoContent()` powers analysers + AI.** It defaults to `null` in `HasSeoGetters` — implement it on the model (e.g. return the body field) for `ContentLength`, `FocusKeyphraseInContent`, `GeneratePageTitle`, `GenerateDescription` to do anything useful.
 - **Use the schema builder, not raw fields.** Prefer `Page::getSeoFields()` (resolves `Contracts\SeoFields` → `Schemas\SeoFields`) over hand-rolling the same Filament structure. Customize by binding your own `SeoFields` impl in a service provider, or by extending `Schemas\SeoFields` and overriding individual `*Field()` methods.
 - **Register custom analysers via the facade**, not by appending to the config in a model. `AnalyserRegistry::filter(fn ($analysers, $seoable) => ...)` is the right hook for per-model analyser sets.

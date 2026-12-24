@@ -3,6 +3,8 @@
 namespace VanOns\FilamentSeo\Concerns;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use VanOns\FilamentSeo\Contracts\SeoFields;
 use VanOns\FilamentSeo\Facades\AnalyserRegistry;
 use VanOns\FilamentSeo\SeoImage;
@@ -51,12 +53,12 @@ trait HasSeoFields
 
     public function getNoindex(): bool
     {
-        return Arr::get($this, static::$seoPrefix . 'noindex', false);
+        return (bool) Arr::get($this, static::$seoPrefix . 'noindex', false);
     }
 
     public function getNofollow(): bool
     {
-        return Arr::get($this, static::$seoPrefix . 'nofollow', false);
+        return (bool) Arr::get($this, static::$seoPrefix . 'nofollow', false);
     }
 
     public function getSeoRobots(): ?string
@@ -84,6 +86,11 @@ trait HasSeoFields
     {
         if (!$image = Arr::get($this, static::$seoPrefix . 'og_image')) {
             return null;
+        }
+
+        // The upload field stores the path on its disk.
+        if (!Str::startsWith($image, ['/', 'http://', 'https://'])) {
+            $image = Storage::disk('public')->url($image);
         }
 
         return new SeoImage(url($image));

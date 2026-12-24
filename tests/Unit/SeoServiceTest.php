@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Tests\Fixtures\FakeSeoable;
 use VanOns\FilamentSeo\Contracts\SeoSettings;
 use VanOns\FilamentSeo\SeoableRepository;
@@ -57,7 +58,47 @@ it('title joins parts with separator and appends suffix', function () {
     expect($service->title())->toBe('My Page - My Site');
 });
 
-it('title returns empty string with suffix when no title parts', function () {
+it('title is the site title on its own when there are no title parts', function (array $parts) {
+    config([
+        'seo.settings.config.enable_suffix' => true,
+        'seo.settings.config.title' => 'My Site',
+        'seo.settings.config.title_separator' => '-',
+    ]);
+
+    $seoable = new class () extends FakeSeoable {
+        public array $parts = [];
+
+        public function getSeoTitle(): array
+        {
+            return $this->parts;
+        }
+    };
+    $seoable->parts = $parts;
+
+    $service = makeService();
+    $service->setSeoable($seoable);
+
+    expect($service->title())->toBe('My Site')
+        ->and($service->ogTitle())->toBe('My Site')
+        ->and($service->twitterTitle())->toBe('My Site');
+})->with([
+    'none' => [[]],
+    'an empty one' => [[null]],
+]);
+
+it('title does not repeat the site title', function () {
+    config([
+        'seo.settings.config.enable_suffix' => true,
+        'seo.settings.config.title' => 'My Site',
+    ]);
+
+    $service = makeService();
+    $service->setSeoable(new FakeSeoable(title: 'My Site'));
+
+    expect($service->title())->toBe('My Site');
+});
+
+it('title returns empty string when no title parts and the suffix is disabled', function () {
     config([
         'seo.settings.config.enable_suffix' => false,
     ]);
@@ -125,6 +166,25 @@ it('canonical returns the seoable canonical url', function () {
     $service->setSeoable($seoable);
 
     expect($service->canonical())->toBe('https://example.com/page');
+});
+
+it('canonical is the address of the request when the seoable has none', function () {
+    Route::get('page', function () {
+        $service = app(SeoService::class);
+        $service->setSeoable(new FakeSeoable(title: 'My Page'));
+
+        return $service->canonical();
+    });
+
+    expect($this->get('page?page=2&utm_source=mail')->getContent())->toBe('http://localhost/page?page=2');
+});
+
+it('does not carry the seoable of one request over to the next', function () {
+    app(SeoService::class)->setSeoable(new FakeSeoable(title: 'My Page'));
+
+    app()->forgetScopedInstances();
+
+    expect(app(SeoService::class)->data())->not->toHaveKey('title');
 });
 
 it('renderMetaTags escapes attribute values', function () {
