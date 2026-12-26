@@ -2,6 +2,23 @@
 
 All changes to this project will be documented in this file.
 
+## v2.4.1 - 2026-12-24
+
+### What's changed
+
+#### 🚀 Features
+
+- ci(github): add triage, stale, and lock workflows #82 (by @dnwjn)
+
+#### 🐛 Bug fixes
+
+- fix: output the right title, canonical and image for a seoable #88 (by @JesseAlaerds)
+- fix(github): stop commenting on locked pull requests #86 (by @dnwjn)
+- fix(github): upgrade lock-threads to v6.0.2 #85 (by @dnwjn)
+- chore: bump changelog-updater-action to v1.13.3 and add v2.4.0 to the changelog #79 (by @KianAcquoy)
+- fix(seo-title): include suffix length in title character count #76 (by @dnwjn)
+- chore: don't fail the analyse job on advisories during the cooldown #80 (by @KianAcquoy)
+
 ## v2.4.0 - 2026-11-27
 
 ### What's changed
